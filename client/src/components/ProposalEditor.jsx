@@ -110,6 +110,34 @@ export default function ProposalEditor({ token, onUnauthorized }) {
     }
   }
 
+  async function downloadPdf() {
+    setBusy(true);
+    setMessage('');
+    try {
+      const res = await fetch(`${API}/proposals/${current._id}/pdf`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (res.status === 401) {
+        onUnauthorized();
+        return;
+      }
+      if (!res.ok) throw new Error('Could not create the PDF');
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `${title || 'proposal'}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    } catch (e) {
+      setMessage(e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function leave() {
     setCurrent(null);
     setMessage('');
@@ -219,27 +247,47 @@ export default function ProposalEditor({ token, onUnauthorized }) {
 
             <button type="button" onClick={addSection}>Add section</button>
             <button type="button" disabled={busy} onClick={save}>Save proposal</button>
+            <button type="button" disabled={busy} onClick={downloadPdf}>
+              Download PDF (saved version)
+            </button>
+            <small>Save first, the PDF is made from the saved proposal.</small>
           </div>
         </fieldset>
 
         <div>
           <b>Live preview</b>
-          <div style={{ background: '#fff', color: '#111', padding: 20, borderRadius: 6, marginTop: 8 }}>
-            <h2 style={{ marginTop: 0 }}>{title || 'Untitled'}</h2>
+          <div style={{ background: '#fff', color: '#12261f', padding: 20, borderRadius: 6, marginTop: 8 }}>
+            <div style={{ background: '#005a40', color: '#fff', padding: '12px 16px', borderRadius: 6 }}>
+              <div style={{ fontWeight: 'bold', letterSpacing: 1, fontSize: 18 }}>ZALVANTIC</div>
+              <div style={{ fontSize: 11, color: '#bee1d0' }}>Building what's next</div>
+            </div>
+            <h1 style={{ color: '#005a40', fontSize: 26, margin: '18px 0 12px' }}>
+              {title || 'Untitled'}
+            </h1>
             {sections.map((s) => (
-              <div key={s.key}>
-                <h3>{s.title}</h3>
-                <p style={{ whiteSpace: 'pre-wrap' }}>{s.body}</p>
+              <div key={s.key} style={{ marginBottom: 14 }}>
+                <h3 style={{ color: '#007a57', borderBottom: '2px solid #dee9e3', paddingBottom: 4, margin: '0 0 8px' }}>
+                  {s.title}
+                </h3>
+                <p style={{ whiteSpace: 'pre-wrap', margin: '0 0 8px' }}>{s.body}</p>
                 {s.key === 'pricing' && price && (
-                  <table border="1" cellPadding="6" style={{ borderCollapse: 'collapse' }}>
+                  <table style={{ borderCollapse: 'collapse', width: '100%' }}>
                     <tbody>
-                      <tr><td>Subtotal</td><td>{price.subtotal} USD</td></tr>
-                      {price.rushFee > 0 && (
-                        <tr><td>Rush fee</td><td>{price.rushFee} USD</td></tr>
-                      )}
                       <tr>
-                        <td><b>Total</b></td>
-                        <td><b>{price.total} {price.currency}</b></td>
+                        <td style={{ border: '1px solid #cddfd5', padding: 8 }}>Subtotal</td>
+                        <td style={{ border: '1px solid #cddfd5', padding: 8 }}>{price.subtotal} USD</td>
+                      </tr>
+                      {price.rushFee > 0 && (
+                        <tr>
+                          <td style={{ border: '1px solid #cddfd5', padding: 8 }}>Rush fee</td>
+                          <td style={{ border: '1px solid #cddfd5', padding: 8 }}>{price.rushFee} USD</td>
+                        </tr>
+                      )}
+                      <tr style={{ background: '#dee9e3', fontWeight: 'bold' }}>
+                        <td style={{ border: '1px solid #cddfd5', padding: 8 }}>Total</td>
+                        <td style={{ border: '1px solid #cddfd5', padding: 8 }}>
+                          {price.total} {price.currency}
+                        </td>
                       </tr>
                     </tbody>
                   </table>
