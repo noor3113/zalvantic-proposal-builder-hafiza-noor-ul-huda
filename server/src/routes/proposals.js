@@ -4,6 +4,8 @@ const Proposal = require('../models/Proposal');
 const Template = require('../models/Template');
 const Quote = require('../models/Quote');
 const { createProposal, updateProposal } = require('../validation/proposal');
+const { calculateQuote } = require('../services/pricing');
+const { renderProposalHtml, htmlToPdf } = require('../services/pdf');
 
 const router = express.Router();
 
@@ -17,6 +19,29 @@ function validationFailed(res, error) {
     error: 'Validation failed',
     issues: error.issues.map((i) => ({ path: i.path.join('.'), message: i.message })),
   });
+}
+
+// Price of the quote behind a proposal (the calculation itself is in pricing.js)
+async function priceForQuote(quoteId) {
+  try {
+    const quote = await Quote.findById(quoteId)
+      .populate('items.package')
+      .populate('items.addOns');
+    if (!quote || !quote.items.length || quote.items.some((i) => !i.package)) {
+      return null;
+    }
+    return calculateQuote({
+      items: quote.items.map((i) => ({
+        basePrice: i.package.basePrice,
+        addOns: i.addOns.filter(Boolean).map((a) => a.price),
+      })),
+      rush: quote.rush,
+      currency: quote.currency,
+    });
+  } catch (err) {
+    console.error(err);
+    return null;
+  }
 }
 
 // List proposals
@@ -52,6 +77,31 @@ router.post('/', async (req, res) => {
       })),
     });
     res.status(201).json(proposal);
+  } catch (err) {
+    serverError(res, err);
+  }
+});
+
+// Download the saved proposal as a PDF
+router.get('/:id/pdf', async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    return res.status(400).json({ error: 'Invalid id' });
+  }
+  try {
+    const proposal = await Proposal.findById(req.params.id);
+    if (!proposal) return res.status(404).json({ error: 'Not found' });
+
+    const price = await priceForQuote(proposal.quoteId);
+    const pdf = await htmlToPdf(renderProposalHtml(proposal, price));
+
+    const filename =
+      proposal.title.replace(/[^a-z0-9]+/gi, '-').replace(/^-+|-+$/g, '').toLowerCase() ||
+      'proposal';
+    res.set({
+      'Content-Type': 'application/pdf',
+      'Content-Disposition': `attachment; filename="${filename}.pdf"`,
+    });
+    res.send(pdf);
   } catch (err) {
     serverError(res, err);
   }
