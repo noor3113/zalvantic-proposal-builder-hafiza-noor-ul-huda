@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>{{title}}</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: Arial, Helvetica, sans-serif; color: #12261f; font-size: 12pt; line-height: 1.5; margin: 0; }
+  .brand { background: #005a40; color: #ffffff; padding: 16px 20px; border-radius: 6px; }
+  .brand .name { font-size: 18pt; font-weight: bold; letter-spacing: 1px; }
+  .brand .tag { font-size: 9pt; color: #bee1d0; }
+  h1 { font-size: 24pt; color: #005a40; margin: 24px 0 4px; }
+  .meta { color: #5c7068; font-size: 10pt; margin-bottom: 18px; }
+  .section { margin: 0 0 16px; break-inside: avoid; page-break-inside: avoid; }
+  .section h2 { font-size: 14pt; color: #007a57; border-bottom: 2px solid #dee9e3; padding-bottom: 4px; margin: 0 0 8px; }
+  .section p { margin: 0 0 8px; }
+  table.price { border-collapse: collapse; margin-top: 8px; width: 100%; }
+  table.price td { border: 1px solid #cddfd5; padding: 8px 10px; }
+  table.price tr.total td { background: #dee9e3; font-weight: bold; }
+</style>
+</head>
+<body>
+  <div class="brand">
+    <div class="name">ZALVANTIC</div>
+    <div class="tag">Building what's next</div>
+  </div>
+  <h1>{{title}}</h1>
+  <div class="meta">Prepared on {{date}}</div>
+  {{sections}}
+</body>
+</html>
