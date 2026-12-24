@@ -6,6 +6,7 @@ const Quote = require('../models/Quote');
 const { createProposal, updateProposal } = require('../validation/proposal');
 const { calculateQuote } = require('../services/pricing');
 const { renderProposalHtml, htmlToPdf } = require('../services/pdf');
+const { generateToken, expiryFromNow } = require('../services/shareToken');
 
 const router = express.Router();
 
@@ -139,6 +140,34 @@ router.put('/:id', async (req, res) => {
     proposal.sections = parsed.data.sections;
     await proposal.save();
     res.json(proposal);
+  } catch (err) {
+    serverError(res, err);
+  }
+});
+// Create (or renew) a share link
+router.post('/:id/share', async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    return res.status(400).json({ error: 'Invalid id' });
+  }
+  const days = Number(req.body?.days ?? 7);
+  if (!Number.isInteger(days) || days < 1 || days > 30) {
+    return res.status(400).json({ error: 'days must be a whole number from 1 to 30' });
+  }
+  try {
+    const proposal = await Proposal.findById(req.params.id);
+    if (!proposal) return res.status(404).json({ error: 'Not found' });
+    if (proposal.status === 'accepted' || proposal.status === 'declined') {
+      return res.status(409).json({ error: 'This proposal has already been answered' });
+    }
+    proposal.shareToken = generateToken();
+    proposal.expiresAt = expiryFromNow(days);
+    proposal.status = 'sent';
+    await proposal.save();
+    res.json({
+      shareToken: proposal.shareToken,
+      expiresAt: proposal.expiresAt,
+      status: proposal.status,
+    });
   } catch (err) {
     serverError(res, err);
   }
