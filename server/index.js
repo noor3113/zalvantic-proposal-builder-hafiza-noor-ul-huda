@@ -13,6 +13,8 @@ const { adminWrites, requireAuth, requireAdmin } = require('./src/middleware/aut
 const quotesRouter = require('./src/routes/quotes');
 const templatesRouter = require('./src/routes/templates');
 const proposalsRouter = require('./src/routes/proposals');
+const shareRouter = require('./src/routes/share');
+
 
 const app = express();
 app.use(express.json());
@@ -28,6 +30,8 @@ app.use('/api/addons', adminWrites, crudRouter(AddOn));
 app.use('/api/quotes', requireAuth, requireAdmin, quotesRouter);
 app.use('/api/templates', requireAuth, requireAdmin, templatesRouter);
 app.use('/api/proposals', requireAuth, requireAdmin, proposalsRouter);
+app.use('/api/share', shareRouter);
+
 
 const PORT = 5000;
 

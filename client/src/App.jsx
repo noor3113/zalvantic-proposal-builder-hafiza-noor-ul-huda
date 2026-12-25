@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import QuoteWizard from './wizard/QuoteWizard';
 import ProposalEditor from './components/ProposalEditor';
+import SharePage from './components/SharePage';
 
 const API = 'http://localhost:5000/api';
 const emptyForm = { name: '', basePrice: '', currency: 'USD', includes: '' };
@@ -21,7 +22,7 @@ function Nav({ view, setView, logout }) {
   );
 }
 
-export default function App() {
+function AdminApp() {
   const [token, setToken] = useState(localStorage.getItem('token') || '');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -183,4 +184,10 @@ export default function App() {
       </table>
     </div>
   );
+}
+
+export default function App() {
+  const match = window.location.pathname.match(/^\/share\/([0-9a-f]{64})$/);
+  if (match) return <SharePage token={match[1]} />;
+  return <AdminApp />;
 }
