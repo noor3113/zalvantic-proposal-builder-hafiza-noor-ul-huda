@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import SharePanel from './SharePanel';
+import VersionHistory from './VersionHistory';
 
 const API = 'http://localhost:5000/api';
 
@@ -226,7 +227,7 @@ export default function ProposalEditor({ token, onUnauthorized }) {
         <p style={{ color: message === 'Saved.' ? 'lightgreen' : 'crimson' }}>{message}</p>
       )}
       <SharePanel proposalId={current._id} token={token} onUnauthorized={onUnauthorized} />
-
+      <VersionHistory proposalId={current._id} version={current.version} token={token} onUnauthorized={onUnauthorized} />
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
         <fieldset disabled={locked} style={{ border: 'none', padding: 0 }}>
           <div style={{ display: 'grid', gap: 12 }}>
