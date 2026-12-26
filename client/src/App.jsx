@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import QuoteWizard from './wizard/QuoteWizard';
 import ProposalEditor from './components/ProposalEditor';
 import SharePage from './components/SharePage';
+import Dashboard from './components/Dashboard';
 
 const API = 'http://localhost:5000/api';
 const emptyForm = { name: '', basePrice: '', currency: 'USD', includes: '' };
@@ -17,6 +18,7 @@ function Nav({ view, setView, logout }) {
       {tab('packages', 'Packages')}
       {tab('quotes', 'Quotes')}
       {tab('proposals', 'Proposals')}
+            {tab('dashboard', 'Dashboard')}
       <button onClick={logout} style={{ marginLeft: 'auto' }}>Logout</button>
     </div>
   );
@@ -136,6 +138,15 @@ function AdminApp() {
     );
   }
 
+    if (view === 'dashboard') {
+    return (
+      <div style={{ maxWidth: 800, margin: '30px auto', fontFamily: 'sans-serif' }}>
+        <Nav view={view} setView={setView} logout={logout} />
+        <Dashboard token={token} onUnauthorized={logout} />
+      </div>
+    );
+  }
+  
   if (view === 'proposals') {
     return (
       <div style={{ maxWidth: 1100, margin: '30px auto', fontFamily: 'sans-serif' }}>
@@ -185,7 +196,6 @@ function AdminApp() {
     </div>
   );
 }
-
 export default function App() {
   const match = window.location.pathname.match(/^\/share\/([0-9a-f]{64})$/);
   if (match) return <SharePage token={match[1]} />;
