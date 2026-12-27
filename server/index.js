@@ -14,7 +14,7 @@ const quotesRouter = require('./src/routes/quotes');
 const templatesRouter = require('./src/routes/templates');
 const proposalsRouter = require('./src/routes/proposals');
 const shareRouter = require('./src/routes/share');
-
+const statsRouter = require('./src/routes/stats');
 
 const app = express();
 app.use(express.json());
@@ -31,7 +31,7 @@ app.use('/api/quotes', requireAuth, requireAdmin, quotesRouter);
 app.use('/api/templates', requireAuth, requireAdmin, templatesRouter);
 app.use('/api/proposals', requireAuth, requireAdmin, proposalsRouter);
 app.use('/api/share', shareRouter);
-
+app.use('/api/stats', requireAuth, requireAdmin, statsRouter);
 
 const PORT = 5000;
 

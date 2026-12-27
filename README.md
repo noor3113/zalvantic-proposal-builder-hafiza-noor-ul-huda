@@ -66,6 +66,16 @@ Server routes: `POST /api/proposals/:id/share` (admin only), and the public rout
  
 There are 32 new tests for the token and the public routes (59 tests in total with the pricing tests). They prove that expired and tampered links are rejected. More details are in `docs/sharing.md`.
  
+## Week 7: Versions and dashboard
+ 
+Every time the admin saves a real change to a proposal, the old content is kept as a read-only version and the version number goes up. Nothing happens if nothing changed. In the editor, the Version history panel lists the versions, shows an old version, and compares it with the current one (title, added, removed, changed and moved sections).
+ 
+The Dashboard tab shows the proposals that were sent, accepted, declined and still waiting, the conversion rate (accepted divided by sent) and the average value in USD, with a bar chart made with Chart.js. The numbers are calculated on the server by `computeStats`, which has its own tests.
+ 
+When a client accepts, declines or comments on a shared proposal, the team gets an email, sent with nodemailer to `TEAM_EMAIL` (or `ADMIN_EMAIL`). If no SMTP settings are in `server/.env`, nothing is sent and the email is only printed in the server console.
+ 
+Server routes (admin only): `GET /api/proposals/:id/versions`, `GET /api/proposals/:id/versions/:n`, `GET /api/proposals/:id/diff?from=1&to=2` and `GET /api/stats`. More details are in `docs/analytics.md`.
+ 
 ## Learning log
  
 - Week 1: I connected Express to MongoDB Atlas. The first connection failed because of a DNS problem, and it worked after I set Google DNS in the server code. I learned that passwords go in `.env` and never in the repo.
@@ -74,4 +84,5 @@ There are 32 new tests for the token and the public routes (59 tests in total wi
 - Week 4: I learned that a template is copied into each proposal, so editing a proposal never changes the template. A live preview is the same data shown twice, once in the form and once as the final layout. I also put a file in the wrong folder (server instead of client), and learned to check where a file really is from the terminal.
 - Week 5: I learned how to turn an HTML page into a PDF with puppeteer-core and the Chrome that is already installed, which avoids a big download. Print settings such as margins, page breaks and a page number footer decide how a multi-page PDF looks. I also learned to escape the text the admin types before putting it into HTML, so it cannot add HTML to the PDF.
 - Week 6: I learned that a share link needs a long random token from `crypto.randomBytes`, never a database id, and that it needs an expiry date. I tested the bad cases (expired, changed, wrong length) as carefully as the good one. I also committed to `main` by mistake, and learned to check the branch name in `git status` before every commit and how to move commits to the right branch.
+- Week 7: I learned to keep every old version of a document as its own read-only record instead of overwriting it, and to write the diff as a plain function so it can be tested. The dashboard numbers come from one tested function, and I checked them by hand against the data. For emails, I learned to keep the sending in one small service that never breaks the main request when the mail fails.
  
