@@ -2,7 +2,7 @@
 
 Create quotes and proposals, share them with clients, and track their response.
 
-**Demo video:** https://youtu.be/RBoNsAYS8-c?si=0m-oClKdaKhlGNft
+**Demo video:** https://youtu.be/RBoNsAYS8-c
 
 **Live demo:** Deployed on Back4app (free plan, temporary URL). See the video for the full live flow.
 
@@ -84,9 +84,28 @@ Server routes (admin only): `GET /api/proposals/:id/versions`, `GET /api/proposa
 
 ## Week 8: Tests, CI and deployment
 
-A Playwright end-to-end test covers creating a quote and a proposal, sharing it and accepting it. Run it with `npx playwright test` inside the `client` folder, after setting `E2E_EMAIL` and `E2E_PASSWORD`. GitHub Actions runs the server tests and this test on pushes to `main` and the week branches.
+A Playwright end-to-end test covers creating a quote and a proposal, sharing it and accepting it. Run it with `npx playwright test` inside the `client` folder, after setting `E2E_EMAIL` and `E2E_PASSWORD`. GitHub Actions runs the server tests and this test on pushes to `main` and the week branches. The server now has 86 Jest tests.
 
 The app is packaged with the `Dockerfile`, where the server also serves the built client, and was deployed on Back4app Containers. The free URL is temporary. Email notifications need working SMTP settings.
+
+## Architecture
+
+- `client/` is the React (Vite) app: the admin screens and the public client page at `/share/<token>`.
+- `server/` is Express with MongoDB (Mongoose). Routes are in `src/routes`, business rules in `src/services` and Zod validation in `src/validation`.
+- The price is calculated in one tested function on the server.
+- Admin data is protected with a JWT token. Client share links use a long random token with an expiry date.
+- The PDF is made with puppeteer-core. Tests use Jest, Supertest and Playwright. The Dockerfile builds one image for the API and the client.
+
+## Pull requests
+
+- Week 1: https://github.com/noor3113/zalvantic-proposal-builder-hafiza-noor-ul-huda/pull/1
+- Week 2: https://github.com/noor3113/zalvantic-proposal-builder-hafiza-noor-ul-huda/pull/2
+- Week 3: https://github.com/noor3113/zalvantic-proposal-builder-hafiza-noor-ul-huda/pull/3
+- Week 4: https://github.com/noor3113/zalvantic-proposal-builder-hafiza-noor-ul-huda/pull/4
+- Week 5: https://github.com/noor3113/zalvantic-proposal-builder-hafiza-noor-ul-huda/pull/5
+- Week 6: https://github.com/noor3113/zalvantic-proposal-builder-hafiza-noor-ul-huda/pull/6
+- Week 7: https://github.com/noor3113/zalvantic-proposal-builder-hafiza-noor-ul-huda/pull/7
+- Week 8: https://github.com/noor3113/zalvantic-proposal-builder-hafiza-noor-ul-huda/pull/8
 
 ## Learning log
 
