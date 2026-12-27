@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-const API = 'http://localhost:5000/api';
+const API = import.meta.env.DEV ? 'http://localhost:5000/api' : '/api';
 
 function DiffView({ diff }) {
   const nothing = !diff.titleChanged && !diff.orderChanged && diff.sections.length === 0;

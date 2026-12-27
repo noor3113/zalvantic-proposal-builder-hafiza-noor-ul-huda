@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import SharePanel from './SharePanel';
 import VersionHistory from './VersionHistory';
 
-const API = 'http://localhost:5000/api';
+const API = import.meta.env.DEV ? 'http://localhost:5000/api' : '/api';
 
 export default function ProposalEditor({ token, onUnauthorized }) {
   const [proposals, setProposals] = useState([]);

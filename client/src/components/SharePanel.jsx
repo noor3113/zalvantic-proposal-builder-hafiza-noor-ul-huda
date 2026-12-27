@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-const API = 'http://localhost:5000/api';
+const API = import.meta.env.DEV ? 'http://localhost:5000/api' : '/api';
 
 export default function SharePanel({ proposalId, token, onUnauthorized }) {
   const [days, setDays] = useState(7);

@@ -76,6 +76,7 @@ async function htmlToPdf(html) {
   const browser = await puppeteer.launch({
     executablePath: findChrome(),
     headless: true,
+        args: process.env.CHROME_NO_SANDBOX === 'true' ? ['--no-sandbox'] : [],
   });
   try {
     const page = await browser.newPage();

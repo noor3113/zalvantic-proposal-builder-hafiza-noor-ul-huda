@@ -2,12 +2,19 @@ const express = require('express');
 const Proposal = require('../models/Proposal');
 const { checkShare } = require('../services/shareToken');
 const { priceForQuote } = require('../services/proposalPrice');
+const { buildMessage, notifyTeam } = require('../services/notify');
 const { respond: respondSchema, comment: commentSchema } = require('../validation/respond');
 
 const router = express.Router();
 
 function issuesOf(error) {
   return error.issues.map((i) => ({ path: i.path.join('.'), message: i.message }));
+}
+
+// Email the team. It never breaks the answer to the client.
+function tellTeam(event, proposal, detail) {
+  const { subject, text } = buildMessage(event, proposal, detail);
+  notifyTeam(subject, text).catch(() => {});
 }
 
 // Finds the proposal for a link. If the link can not be used, it sends the
@@ -86,6 +93,7 @@ async function respond(req, res, decision) {
     };
     proposal.status = decision;
     await proposal.save();
+    tellTeam(decision, proposal, { name: parsed.data.name });
     res.json({ status: proposal.status });
   } catch (err) {
     serverError(res, err);
@@ -108,6 +116,7 @@ router.post('/:token/comment', async (req, res) => {
     }
     proposal.comments.push({ name: parsed.data.name, text: parsed.data.text, at: new Date() });
     await proposal.save();
+    tellTeam('comment', proposal, { name: parsed.data.name, text: parsed.data.text });
     res.json({ ok: true });
   } catch (err) {
     serverError(res, err);
