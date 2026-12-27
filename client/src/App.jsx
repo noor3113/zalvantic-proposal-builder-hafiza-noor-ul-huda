@@ -4,7 +4,7 @@ import ProposalEditor from './components/ProposalEditor';
 import SharePage from './components/SharePage';
 import Dashboard from './components/Dashboard';
 
-const API = 'http://localhost:5000/api';
+const API = import.meta.env.DEV ? 'http://localhost:5000/api' : '/api';
 const emptyForm = { name: '', basePrice: '', currency: 'USD', includes: '' };
 
 function Nav({ view, setView, logout }) {

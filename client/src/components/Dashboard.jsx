@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Chart from 'chart.js/auto';
 
-const API = 'http://localhost:5000/api';
+const API = import.meta.env.DEV ? 'http://localhost:5000/api' : '/api';
 
 const tile = {
   border: '1px solid #555',
